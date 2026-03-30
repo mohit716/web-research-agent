@@ -40,8 +40,4 @@ def analyze(query, scraped_text):
     print(result[:2000])
     return result
 
-# test it
-from stage2_scrape import scrape_url
 
-scraped = scrape_url("https://realpython.com/async-io-python/")
-analyze("how to use asyncio in Python", scraped)
