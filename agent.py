@@ -1,3 +1,4 @@
+import uuid
 from dotenv import load_dotenv
 from stage1_search import search_top_url
 from stage2_scrape import scrape_url
@@ -30,8 +31,8 @@ def run_agent(query):
     print(f"      Got {len(guide)} chars back")
 
     print("\n[4/4] Building PDF...")
-    build_pdf(query, guide, url, output_path="output.pdf")
+    filename = f"output_{uuid.uuid4().hex}.pdf"
+    build_pdf(query, guide, url, output_path=filename)
 
     print("\nDone. Open output.pdf")
-
-
+    return filename

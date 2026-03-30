@@ -11,11 +11,15 @@ app = FastAPI()
 class Query(BaseModel):
     query: str
 
+@app.get("/")
+def index():
+    return FileResponse("index.html")
+
 @app.post("/research")
 def research(body: Query):
-    run_agent(body.query)
+    filename = run_agent(body.query)
     return FileResponse(
-        path="output.pdf",
+        path=filename,
         media_type="application/pdf",
         filename="research.pdf"
     )

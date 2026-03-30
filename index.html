@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Research Agent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0f0f13;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 48px;
+            width: 100%;
+            max-width: 560px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        p {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 32px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0f0f13;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            color: #e0e0e0;
+            font-size: 15px;
+            margin-bottom: 16px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #7c6af7;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #7c6af7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        button:hover { background: #6a58e0; }
+        button:disabled { background: #444; cursor: not-allowed; }
+
+        .status {
+            margin-top: 20px;
+            font-size: 13px;
+            color: #888;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .status.error { color: #f87171; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Web Research Agent</h1>
+        <p>Enter a topic. Get a step-by-step implementation guide as a PDF.</p>
+
+        <input type="text" id="query" placeholder="e.g. how to use asyncio in Python" />
+        <button id="btn" onclick="generate()">Generate PDF</button>
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        async function generate() {
+            const query = document.getElementById("query").value.trim();
+            const btn = document.getElementById("btn");
+            const status = document.getElementById("status");
+
+            if (!query) {
+                status.textContent = "Please enter a query.";
+                status.className = "status error";
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Generating...";
+            status.textContent = "Searching, scraping, and analyzing. This takes ~20 seconds.";
+            status.className = "status";
+
+            try {
+                const response = await fetch("/research", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query })
+                });
+
+                if (!response.ok) throw new Error("Request failed");
+
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "research.pdf";
+                a.click();
+
+                status.textContent = "Done. PDF downloaded.";
+
+            } catch (err) {
+                status.textContent = "Something went wrong. Try again.";
+                status.className = "status error";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Generate PDF";
+            }
+        }
+
+        document.getElementById("query").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") generate();
+        });
+    </script>
+</body>
+</html>
