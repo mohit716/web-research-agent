@@ -34,5 +34,4 @@ def run_agent(query):
 
     print("\nDone. Open output.pdf")
 
-query = input("Enter your query: ")
-run_agent(query)
+
