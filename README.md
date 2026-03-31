@@ -39,12 +39,16 @@ uvicorn app:app --reload
 
 ## Usage
 
-Send a POST request:
+### Option 1: Browser (easiest)
+Open the live app:
+👉 https://web-research-agent-production-c46d.up.railway.app
+
+Type your query and click Generate PDF.
+
+### Option 2: curl
 ```bash
-curl -X POST "http://localhost:8000/research" \
+curl -X POST "https://web-research-agent-production-c46d.up.railway.app/research" \
      -H "Content-Type: application/json" \
      -d '{"query": "how to use FastAPI in Python"}' \
      --output result.pdf
 ```
-
-Open `result.pdf` to see the guide.
